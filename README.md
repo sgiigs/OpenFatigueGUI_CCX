@@ -1,69 +1,105 @@
-# OpenFatigueGUI_CCX
+# OpenFatigueGUI_CCX (v0.84)
 
-**OpenFatigueGUI_CCX** ist eine grafische Open-Source-Oberfläche für die Betriebsfestigkeits- und Ermüdungsanalyse von **CalculiX**-Simulationsergebnissen (`.frd`, z. B. aus PrePoMax) auf Basis der Python-Bibliothek **pyLife**.
-
-> **Hinweis zur Unabhängigkeit:** OpenFatigueGUI_CCX ist ein unabhängiges Open-Source-Projekt und steht in keiner offiziellen Verbindung zur Robert Bosch GmbH oder Bosch Research. Es nutzt die frei verfügbare Bibliothek *pyLife* (Apache-2.0) als Rechenkern.
+[🇩🇪 Deutsch](#deutsch) | [🇬🇧 English](#english)
 
 ---
 
-## Funktionsumfang
+<a name="deutsch"></a>
+## 🇩🇪 Deutsch
 
-* **CalculiX `.frd`-Parser (ASCII & Binär):** Liest Knoten, Elemente und beliebig viele lineare Einheitslastfälle (`STRESS`-Blöcke) direkt ein.
-* **Lineare Spannungssuperposition:** Skaliert und überlagert Einheitslastfälle aus CalculiX mit mehrkanaligen Lastzeitreihen aus `.csv`-Dateien inklusive konfigurierbarer Blockwiederholungen (`Repeats`).
-* **Vergleichsspannungshypothesen:**
-  * Vorzeichenbehaftete von-Mises-Spannung nach Spur ($\text{tr}(\sigma)$)
-  * Vorzeichenbehaftete von-Mises-Spannung nach betragsgrößter Hauptspannung ($\sigma_1 / \sigma_3$)
-  * Betragsgrößte Hauptnormalspannung
-* **Rainflow-Zählung & Mittelspannungskorrektur:**
-  * 4-Punkt-Rainflow-Detektor (*pyLife*) mit geschlossener Residuenbehandlung nach **Clormann-Seeger**
-  * Mittelspannungstransformation nach **FKM** (Mittelspannungsempfindlichkeit $m$), **Goodman** oder ohne Korrektur
-  * Lineare Schadensakkumulation nach **Miner** (Elementar / Dauerfest, Haibach $k_2 = 2k_1 - 1$, benutzerdefinierte Neigung $k_2$)
+**OpenFatigueGUI_CCX** ist eine Open-Source-Desktop-Anwendung für Betriebsfestigkeits- und Lebensdaueranalysen (Fatigue Analysis) auf Basis von Finite-Elemente-Ergebnissen aus **CalculiX (`.frd`)** und **Ansys MAPDL (`.rst`)**.
+
+### Voraussetzungen
+* **Python 3.12** (zwingend erforderlich)
+* **[uv](https://astral.sh)** (Python-Paket- und Umgebungsmanager)
+
+### Hauptfunktionen
+* **FE-Import:** Schnelles Einlesen von binären und ASCII `.frd`-Dateien (CalculiX) sowie binären `.rst`-Dateien (Ansys) inklusive automatischer Bauteilerkennung (`.inp` / `.dat` / `.cdb`).
+* **Last- & Kollektiv-Verarbeitung:**
+  * Import mehrerer Lastzeitreihen (`.csv`, `.xlsx`) sowie von **Markov-Matrizen** (Range/Amplitude × Mean) und **Rainflow-Matrizen** (From × To).
+  * Lineare Superposition sowie 1D- und 2D-Interpolation (stückweise linear, PCHIP-Spline, bilinear, trianguliert) für nichtlineare Last-Spannungs-Pfade.
+  * 4-Punkt-Rainflow-Zählung mit Clormann-Seeger-Residuenschließung (beschleunigt durch Numba-JIT & Multiprocessing).
+* **Nachweiskonzepte & Normen:**
+  * **FKM-Richtlinie:** Grundwerkstoff (Kap. 3/4) inkl. automatischer Stützzahlberechnung $n_\sigma$ aus dem FE-Spannungsgradienten, statischem Nachweis ($n_{pl}$, $\sigma_{SK}$) und Schweißnaht-FAT-Klassen (Kap. 5).
+  * **DNV-RP-C203:** Integrierte Datenbank für Schweißnaht-Detailkategorien (In Air, Seawater CP, Free Corrosion) und DFF-Faktoren.
+  * **Örtliches Dehnungskonzept:** Manson-Coffin-Basquin mit Smith-Watson-Topper ($P_{SWT}$) und Neuber-Kerbdehnungskorrektur.
+  * **Spannungshypothesen:** Vorzeichenbehaftete von-Mises-Spannung (Spur / Hauptspannung), maximale Hauptspannung sowie **Critical-Plane-Methode**.
+  * **Schweißnaht Hot-Spot-Auswertung:** Interaktives Picken im 3D-Modell nach IIW/DNV-Regeln (Typ A & Typ B) inkl. Zeitreihen-Lebensdauerberechnung.
 * **Interaktive Visualisierung & Export:**
-  * 3D-Netzansicht (*PyVista*) mit logarithmischer Farbskala, invertierter Lebensdauer-Skala (`Repeats_to_Failure`) und Hotspot-Markierung
-  * Interaktives **Haigh-Diagramm** (inkl. Hover-/Klick-Inspektion einzelner Schwingspiele) und **Wöhlerlinien-Plot**
-  * Export der Ergebnisse als `.vtu` (ParaView) und Top-10-Hotspot-Tabelle als `.csv`
-  * Speichern und Laden kompletter Projekt-Setups (`.json`) sowie zweisprachige Oberfläche (Deutsch / Englisch)
+  * 3D-Ergebnisdarstellung (PyVista/VTK) für Schädigung $D$, Auslastung $a_{BK}$, ertragbare Durchläufe, statische Auslastung und Variantenvergleiche ($\Delta a_{BK}$).
+  * Interaktive Diagramme: Haigh-Diagramm, Wöhlerlinie, Rainflow-Matrix, Schädigungs-Zeitverlauf $D(t)$ und Lastzeitreihen.
+  * Export als **zweisprachiger PDF-/HTML-Report (DE/EN)**, ParaView-Netz (`.vtu`), Hotspot-Tabelle (`.csv`), Markov-/Rainflow-Matrix und Ergebnisarchiv (`.npz`).
+
+### Installation & Start (mit `uv` & Python 3.12)
+
+1. Repository klonen oder herunterladen:
+   ```bash
+   git clone https://github.com
+   cd OpenFatigueGUI_CCX
+   ```
+
+2. Virtuelle Umgebung mit **Python 3.12** erstellen und Pakete über **`uv`** installieren:
+   ```bash
+   uv venv --python 3.12
+   uv pip install -r requirements.txt
+   ```
+
+3. Programm über `uv` starten:
+   ```bash
+   uv run OpenFatigueGUI_CCX.py
+   ```
 
 ---
 
-## Installation & Voraussetzungen
+<a name="english"></a>
+## 🇬🇧 English
 
-Empfohlen wird Python 3.10 bis 3.12. Installiere die benötigten Abhängigkeiten über `pip` oder `uv`:
+**OpenFatigueGUI_CCX** is an open-source desktop application for structural fatigue and service-life analysis based on Finite Element results from **CalculiX (`.frd`)** and **Ansys MAPDL (`.rst`)**.
 
-```bash
-pip install numpy pandas scipy matplotlib pyvista pyvistaqt PySide6 pylife
-```
+### Requirements
+* **Python 3.12** (strictly required)
+* **[uv](https://astral.sh)** (Python package and environment manager)
 
-### Programm starten
+### Key Features
+* **FE Result Import:** High-performance parser for binary and ASCII `.frd` files (CalculiX) and binary `.rst` files (Ansys), including automatic component/part detection from `.inp`, `.dat`, or `.cdb` files.
+* **Load & Spectrum Processing:**
+  * Multi-block import of load time histories (`.csv`, `.xlsx`), **Markov matrices** (Range/Amplitude × Mean), and **Rainflow matrices** (From × To).
+  * Linear superposition as well as 1D and 2D interpolation (piecewise linear, PCHIP spline, bilinear, triangulated) for nonlinear load-stress paths.
+  * 4-point rainflow cycle counting with Clormann-Seeger residual closing (accelerated via Numba JIT & multiprocessing).
+* **Assessment Codes & Methods:**
+  * **FKM Guideline:** Base material assessment (Ch. 3/4) including nodal stress gradient support factor $n_\sigma$, static utilization proof ($n_{pl}$, $\sigma_{SK}$), and welded joint FAT classes (Ch. 5).
+  * **DNV-RP-C203:** Built-in database of weld detail categories (In Air, Seawater CP, Free Corrosion) and Design Fatigue Factors (DFF).
+  * **Local Strain-Life Approach:** Manson-Coffin-Basquin with Smith-Watson-Topper ($P_{SWT}$) damage parameter and Neuber notch strain correction.
+  * **Multiaxial Hypotheses:** Signed von Mises stress (trace / principal stress sign), maximum principal stress, and **Critical Plane** analysis.
+  * **Weld Hot-Spot Evaluation:** Interactive 3D path picking according to IIW/DNV rules (Type A & Type B) with transient fatigue life calculation.
+* **Interactive Visualization & Export:**
+  * 3D result viewer (PyVista/VTK) for damage $D$, utilization $a_{BK}$, repeats to failure, static utilization, and design variant comparison ($\Delta a_{BK}$).
+  * Interactive plots: Haigh diagram, S-N / strain-life curve, Rainflow matrix, cumulative damage time history $D(t)$, and load time series.
+  * Export **bilingual PDF/HTML reports (DE/EN)**, VTK meshes (`.vtu`), top-10 hotspot tables (`.csv`), Markov/Rainflow matrices, and compressed result archives (`.npz`).
 
-Stelle sicher, dass sich `translations.json` im selben Verzeichnis wie das Hauptskript befindet:
+### Installation & Usage (with `uv` & Python 3.12)
 
-```bash
-python OpenFatigueGUI_CCX_v0.35.py
-```
+1. Clone or download the repository:
+   ```bash
+   git clone https://github.com
+   cd OpenFatigueGUI_CCX
+   ```
+
+2. Create a **Python 3.12** virtual environment and install dependencies using **`uv`**:
+   ```bash
+   uv venv --python 3.12
+   uv pip install -r requirements.txt
+   ```
+
+3. Run the application via `uv`:
+   ```bash
+   uv run OpenFatigueGUI_CCX.py
+   ```
 
 ---
 
-## Format der CSV-Lastzeitreihe
+## Disclaimer & License / Haftungsausschluss & Lizenz
 
-Die CSV-Datei verwendet eine zweizeilige Kopfzeile:
-1. **Zeile 1:** Anzahl der Wiederholungen (`Repeats`) für die jeweilige Lastspalte.
-2. **Zeile 2:** Spaltennamen (z. B. `Time,Lastfall_1,Lastfall_2`).
-3. **Ab Zeile 3:** Numerische Zeitreihenwerte (Lastfaktoren).
-
-```csv
-Repeats,1000,5000
-Time,Lastfall_1,Lastfall_2
-0.0,0.0,0.0
-1.0,1.5,-0.5
-2.0,-1.0,1.2
-3.0,0.0,0.0
-```
-
----
-
-## Lizenz & Rechtliches
-
-* **OpenFatigueGUI_CCX:** Lizenziert unter der **GNU General Public License v3.0 (GPL-3.0)** (siehe Datei `LICENSE`).
-* **Drittanbieter-Bibliotheken:** Nutzt *pyLife* (Apache License 2.0), *PySide6* (LGPL v3 / GPL v3), *PyVista / VTK* (MIT / BSD-3-Clause) sowie *NumPy, SciPy, Pandas, Matplotlib* (siehe Datei `NOTICE`).
-* **Haftungsausschluss:** Alle Berechnungsergebnisse sind durch qualifizierte Berechnungsingenieure eigenverantwortlich zu prüfen.
+* **License:** This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
+* **Independence Notice:** `OpenFatigueGUI_CCX` is an independent open-source project and is not affiliated with Robert Bosch GmbH, Bosch Research, or ANSYS, Inc. It utilizes open-source libraries including *pyLife* (Apache-2.0) and *ansys-mapdl-reader* (MIT).
+* **Disclaimer:** Provided without warranty of any kind. All fatigue and structural integrity results must be independently verified by a qualified engineer.
