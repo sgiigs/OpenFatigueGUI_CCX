@@ -34,7 +34,7 @@
 
 1. Repository klonen oder herunterladen:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/sgiigs/OpenFatigueGUI_CCX.git
    cd OpenFatigueGUI_CCX
    ```
 
@@ -81,7 +81,7 @@
 
 1. Clone or download the repository:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/sgiigs/OpenFatigueGUI_CCX.git
    cd OpenFatigueGUI_CCX
    ```
 
