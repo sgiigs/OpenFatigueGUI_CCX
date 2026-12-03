@@ -1,4 +1,4 @@
-# OpenFatigueGUI_CCX (v0.84)
+# OpenFatigueGUI_CCX
 
 [🇩🇪 Deutsch](#deutsch) | [🇬🇧 English](#english)
 
