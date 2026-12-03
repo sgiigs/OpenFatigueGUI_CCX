@@ -1,0 +1,12 @@
+numpy
+pandas
+scipy
+pyvista
+pyvistaqt
+vtk
+matplotlib
+PySide6
+pylife
+numba
+Pillow
+ansys-mapdl-reader
