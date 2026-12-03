@@ -103,3 +103,14 @@
 * **License:** This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
 * **Independence Notice:** `OpenFatigueGUI_CCX` is an independent open-source project and is not affiliated with Robert Bosch GmbH, Bosch Research, or ANSYS, Inc. It utilizes open-source libraries including *pyLife* (Apache-2.0) and *ansys-mapdl-reader* (MIT).
 * **Disclaimer:** Provided without warranty of any kind. All fatigue and structural integrity results must be independently verified by a qualified engineer.
+
+* ![screenshoot 1](/pic1.png)
+* ![screenshoot 2](/pic2.png)
+* ![screenshoot 3](/pic3.png)
+* ![screenshoot 4](/pic4.png)
+* ![screenshoot 5](/pic5.png)
+* ![screenshoot 6](/pic6.png)
+* ![screenshoot 7](/pic7.png)
+* ![screenshoot 8](/pic8.png)
+* ![screenshoot 9](/pic9.png)
+* ![screenshoot 10](/pic10.png)
